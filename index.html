@@ -68,12 +68,12 @@ h2 { font-size:1.5rem; font-weight:850; font-stretch:110%; letter-spacing:-.02em
 <div class="card field"><div class="say" id="say" role="status" style="background:#fff;border-bottom:var(--bar) solid var(--k)">Add some points, or point at the square to see the division.</div><canvas id="sq" role="img" aria-label="Unit square with a colored point for each division"></canvas></div>
 <div class="pair"><div class="card"><h2>The even share settles down</h2><canvas class="graph" id="g1"></canvas></div><div class="card"><h2>The average floor never does</h2><canvas class="graph" id="g2"></canvas></div></div>
 </main></div>
-<section class="ideas"><div><h2>What's going on</h2>
+<section class="ideas"><div><h2>What's Going On</h2>
 <p>The floor of \(x/y\) is \(k\) when \(ky\le x&lt;(k+1)y\). That's a wedge between two lines through the bottom left corner, so the square is cut into wedges.</p>
 <p>Above the diagonal \(x&lt;y\), so the floor is 0. Half of the square is even already. For \(k\ge1\) the wedge is a triangle with area \(\frac12\left(\frac1k-\frac1{k+1}\right)\). Add up the even ones and the alternating harmonic series shows up:
 \[P(\text{even})=\tfrac12+\tfrac12\left(\tfrac12-\tfrac13+\tfrac14-\cdots\right)=1-\frac{\ln2}2\approx65.3\%\]</p>
 <p><b>The average floor</b> would be \(\sum k\cdot\frac12\left(\frac1k-\frac1{k+1}\right)=\frac12\sum\frac1{k+1}\), and that series diverges. The true average is infinite, so one tiny \(y\) can always make it jump.</p></div>
-<div><h2>Try this</h2><ol><li>Point at different spots along one line through the bottom left corner. What stays the same?</li><li>Before you fill in the picture, sketch where the wedge for 2 goes.</li><li>Why is there so much more even than odd?</li><li>Make it rain for a while and watch the average floor. What kind of point makes it jump?</li></ol></div></section>
+<div><h2>Try This</h2><ol><li>Point at different spots along one line through the bottom left corner. What stays the same?</li><li>Before you fill in the picture, sketch where the wedge for 2 goes.</li><li>Why is there so much more even than odd?</li><li>Make it rain for a while and watch the average floor. What kind of point makes it jump?</li></ol></div></section>
 <script>
 const $=i=>document.getElementById(i), K='#161412', R='#d9201f', B='#1769b5', Y='#ffce2e', W='#fff', P='#f3f1ee', calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const num=(x,d=3)=>Number.isFinite(x)?x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'–', whole=x=>x.toLocaleString('en-US'), pct=(x,d=1)=>Number.isFinite(x)?(100*x).toFixed(d)+'%':'–';
@@ -127,5 +127,6 @@ $('mode').onchange=()=>{key();draw()};$('full').onchange=()=>draw();$('z').oninp
 $('sq').onpointermove=$('sq').onpointerdown=e=>{const q=$('sq').getBoundingClientRect(),lim=v=>Math.min(1,Math.max(1e-6,v));hover=[lim((e.clientX-q.left)/q.width),lim(1-(e.clientY-q.top)/q.height)];if(!rain)$('say').textContent=show([...hover,Math.floor(hover[0]/hover[1])]);draw(false)};$('sq').onpointerleave=()=>{hover=null;draw(false)};
 addEventListener('resize',()=>{draw();stats()});document.fonts.ready.then(()=>{draw();stats()});key();draw();stats();
 </script>
+<script src="https://pcox44.github.io/math/sims/guide.js" data-sim="floor"></script>
 </body>
 </html>
