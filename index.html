@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Floor Quotient Scatter — Even/Odd</title>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <style>
 :root {
   --bg0: #060816;
@@ -336,10 +338,13 @@ canvas {
   }
 }
 </style>
+<link rel="icon" type="image/png" href="https://pcox44.github.io/math/favicon.png">
+<style>.coxhome{display:inline-block;margin-bottom:12px;color:inherit;font-weight:800;text-underline-offset:3px;position:relative;z-index:2}</style>
 </head>
 <body>
 <div class="app">
   <aside id="ui">
+    <a class="coxhome" href="https://pcox44.github.io/math/cool.html">Mr. Cox's Math Stuff</a>
     <div class="brand">
       <div class="logo">⌊÷⌋</div>
       <div id="title">Floor Quotient Scatter</div>
@@ -402,6 +407,9 @@ canvas {
     <div class="explain">
       The banded curves appear because \(\lfloor x/y\rfloor=k\) means
       \(k \le x/y < k+1\), or \(ky \le x < (k+1)y\).
+      <br><br><strong>The exact answer.</strong> Everything above the diagonal has \(x&lt;y\), so the floor is 0 there and half the square is even already. The wedge for \(k\ge1\) is a triangle with area \(\frac12\left(\frac1k-\frac1{k+1}\right)\). Add up the even wedges and you meet the alternating harmonic series:
+      \[ P(\text{even}) = \tfrac12+\tfrac12\left(\tfrac12-\tfrac13+\tfrac14-\cdots\right) = 1-\tfrac{\ln 2}{2}\approx 65.3\% \]
+      <strong>Watch the average floor.</strong> It never settles down. Its expected value is infinite, because \(\sum k\cdot\frac12\left(\frac1k-\frac1{k+1}\right)\) diverges, so one tiny \(y\) can make it jump.
     </div>
   </aside>
 
@@ -452,7 +460,7 @@ function addSamples(n) {
     points.push({ x, y, f });
   }
   updateInfo();
-  redraw();
+  drawPoints(points.slice(-n));
 }
 
 function updateInfo() {
@@ -476,10 +484,10 @@ function updateInfo() {
   info.innerHTML = `
     <div class="stat"><div class="label">Samples</div><div class="value">${total.toLocaleString()}</div></div>
     <div class="stat"><div class="label">Average floor</div><div class="value">${avg.toFixed(2)}</div></div>
-    <div class="stat"><div class="label">Even</div><div class="value">${evensPct.toFixed(1)}%</div></div>
-    <div class="stat"><div class="label">Odd</div><div class="value">${oddsPct.toFixed(1)}%</div></div>
+    <div class="stat"><div class="label">Even</div><div class="value">${evensPct.toFixed(1)}%</div><div class="label">exact 65.3%</div></div>
+    <div class="stat"><div class="label">Odd</div><div class="value">${oddsPct.toFixed(1)}%</div><div class="label">exact 34.7%</div></div>
     <div class="stat"><div class="label">Max floor</div><div class="value">${maxF.toLocaleString()}</div></div>
-    <div class="stat"><div class="label">Blue/Orange</div><div class="value">${evens}:${odds}</div></div>
+    <div class="stat"><div class="label">Even : odd</div><div class="value">${evens}:${odds}</div></div>
   `;
 }
 
@@ -531,9 +539,16 @@ function redraw() {
 
   clearCanvasBackground(w, h);
 
+  drawPoints(points);
+}
+
+function drawPoints(list) {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const size = parseFloat(pointSizeSlider.value), alpha = parseFloat(opacitySlider.value);
+  const glow = points.length > 4000 ? 0 : parseFloat(glowSlider.value);
   ctx.save();
   ctx.shadowBlur = glow;
-  points.forEach(p => {
+  list.forEach(p => {
     const px = p.x * w;
     const py = h - p.y * h;
     const color = pointColor(p, alpha);
@@ -579,6 +594,7 @@ function syncSliders() {
 
 function autoLoop() {
   if (!autoRunning) return;
+  if (points.length >= 200000) { toggleAuto(); return; }
   addSamples(80);
   animationFrame = requestAnimationFrame(autoLoop);
 }
@@ -637,6 +653,7 @@ modeValueBtn.addEventListener('click', () => {
 });
 
 window.addEventListener('keydown', e => {
+  if (e.target.matches('input,button') || e.ctrlKey || e.metaKey) return;
   if (e.code === 'Space') {
     e.preventDefault();
     toggleAuto();
